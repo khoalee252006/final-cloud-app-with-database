@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {% load static %}
+    <title>{{ course.name }}</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+</head>
+<body>
+{% include 'onlinecourse/_navbar.html' %}
+
+<!-- Page content -->
+<div class="container-fluid mt-3">
+    <h2>{{ course.name }}</h2>
+    <p class="text-muted">{{ course.description }}</p>
+
+    <!-- All lessons of the course -->
+    <div class="card-columns-vertical">
+        {% for lesson in course.lesson_set.all|dictsort:"order" %}
+        <div class="card mt-1">
+            <div class="card-header"><h5>Lesson {{ lesson.order|add:1 }}: {{ lesson.title }}</h5></div>
+            <div class="card-body">{{ lesson.content }}</div>
+        </div>
+        {% empty %}
+        <p>This course has no lessons yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <!-- Exam section: collapsible, one card per question -->
+    <button class="btn btn-primary btn-block mt-3" type="button" data-toggle="collapse" data-target="#exam">
+        Start Exam
+    </button>
+    <div id="exam" class="collapse">
+        <form id="questionform" action="{% url 'onlinecourse:submit' course.id %}" method="post">
+            {% csrf_token %}
+            {% for question in course.question_set.all %}
+            <div class="card mt-1">
+                <div class="card-header"><h5>{{ question.content }}</h5></div>
+                <div class="card-body">
+                    <div class="form-group">
+                        {% for choice in question.choice_set.all %}
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input type="checkbox" name="choice_{{ choice.id }}"
+                                       class="form-check-input" id="{{ choice.id }}"
+                                       value="{{ choice.id }}">{{ choice.content }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            <input class="btn btn-success btn-block mt-2 mb-4" type="submit" value="Submit">
+        </form>
+    </div>
+    {% else %}
+    <div class="alert alert-info mt-3">Please log in and enroll to take the exam.</div>
+    {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+</head>
+<body>
+{% include 'onlinecourse/_navbar.html' %}
+<div class="container mt-4" style="max-width: 480px;">
+    <h2>Login</h2>
+    {% if message %}<div class="alert alert-warning">{{ message }}</div>{% endif %}
+    <form action="{% url 'onlinecourse:login' %}" method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="username"><b>User Name</b></label>
+            <input type="text" class="form-control" placeholder="Enter User Name" name="username" id="username" required>
+            <label for="psw"><b>Password</b></label>
+            <input type="password" class="form-control" placeholder="Enter Password" name="psw" id="psw" required>
+            <button class="btn btn-primary mt-2" type="submit">Login</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
